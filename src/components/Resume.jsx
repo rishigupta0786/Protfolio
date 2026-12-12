@@ -1,6 +1,9 @@
-import React from "react";
-// import backgroundImage from "../assets/herobg.png";
+import { motion } from "framer-motion";
+import { FiDownload, FiArrowLeft } from "react-icons/fi";
+import { Link } from "react-router-dom";
 import resumePage1 from "../assets/resume.jpg";
+import { EASE } from "../utils/motion";
+import Magnetic from "./ui/Magnetic";
 
 const Resume = () => {
   const handleDownload = () => {
@@ -13,71 +16,37 @@ const Resume = () => {
   };
 
   return (
-    <div
-      className="w-full h-screen flex flex-col relative"
-      style={{
-        paddingTop: "4rem",
-      }}
-    >
-      <div className="absolute inset-0 bg-black/20 z-0" />
-      <div className="w-full h-full flex items-center justify-center p-4 relative z-10">
-        <div
-          className="relative bg-white/90 rounded-lg shadow-xl border border-gray-200 backdrop-blur-sm overflow-y-scroll no-scrollbar"
-          style={{
-            width: "850px",
-            maxHeight: "calc(100vh - 6rem)",
-          }}
-        >
-          <style>
-            {`
-              .no-scrollbar::-webkit-scrollbar {
-                display: none;
-              }
-              .no-scrollbar {
-                -ms-overflow-style: none;
-                scrollbar-width: none;
-              }
-              img {
-                image-rendering: -webkit-optimize-contrast;
-                image-rendering: crisp-edges;
-              }
-            `}
-          </style>
-
-          <div className="absolute top-4 right-4 z-50">
-            <button
-              onClick={handleDownload}
-              className="w-10 h-10 flex items-center justify-center bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition-colors shadow-lg"
-              aria-label="Download resume"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-          </div>
-          {/* Resume pages */}
-          <img
-            src={resumePage1}
-            alt="Resume Page 1"
-            className="mx-auto"
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              height: "auto",
-            }}
-          />
+    <main className="min-h-screen px-4 sm:px-8 pt-32 pb-16 flex flex-col items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: EASE }}
+        className="w-full max-w-[880px] flex flex-wrap items-end justify-between gap-4 mb-8"
+      >
+        <div>
+          <Link to="/" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-secondary hover:text-cyan-300 transition-colors">
+            <FiArrowLeft /> Back home
+          </Link>
+          <h1 className="mt-3 font-display text-4xl sm:text-5xl font-bold text-white">
+            My <span className="text-gradient">Résumé</span>
+          </h1>
         </div>
-      </div>
-    </div>
+        <Magnetic>
+          <button onClick={handleDownload} className="btn btn-primary">
+            <FiDownload /> Download PDF
+          </button>
+        </Magnetic>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 60, rotateX: 8 }}
+        animate={{ opacity: 1, y: 0, rotateX: 0 }}
+        transition={{ duration: 1, delay: 0.15, ease: EASE }}
+        className="relative w-full max-w-[880px] p-[2px] rounded-2xl bg-gradient-to-br from-violet-500/60 via-cyan-300/40 to-pink-400/60 shadow-[0_30px_120px_-20px_rgba(139,92,246,0.5)]"
+      >
+        <img src={resumePage1} alt="Resume" className="w-full h-auto rounded-[0.9rem] bg-white" />
+      </motion.div>
+    </main>
   );
 };
 

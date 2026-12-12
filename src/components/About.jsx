@@ -1,111 +1,45 @@
-import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { styles } from "../styles";
-import { services } from "../constants";
 import { SectionWrapper } from "../hoc";
-import { textVariant, fadeIn } from "../utils/motion";
+import { services, aboutText } from "../constants";
+import { fadeIn } from "../utils/motion";
+import SectionHeading from "./ui/SectionHeading";
+import SpotlightCard from "./ui/SpotlightCard";
+import Parallax from "./ui/Parallax";
 
-const ServiceCard = ({ title, icon, index, activeIndex }) => {
-  const total = services.length;
-  const angle = (index - activeIndex) * (360 / total);
-  const distance = 120;
+const About = () => (
+  <>
+    <SectionHeading index="01" eyebrow="Introduction" title="Overview" />
 
-  return (
-    <motion.div
-      initial={false}
-      animate={{
-        x: Math.sin(angle * Math.PI / 180) * distance,
-        y: -Math.cos(angle * Math.PI / 180) * distance,
-        scale: index === activeIndex ? 1.1 : 0.6,
-        opacity: index === activeIndex ? 1 : 0.7,
-        zIndex: index === activeIndex ? 30 : 20,
-        filter: index === activeIndex ? "none" : "blur(1px)"
-      }}
-      transition={{ 
-        type: "spring", 
-        stiffness: 300, 
-        damping: 30,
-        mass: 0.5
-      }}
-      className={`absolute w-[160px] h-[200px] md:w-[200px] md:h-[260px] 
-                  bg-white/5 backdrop-blur-xl rounded-xl border border-white/20
-                  flex flex-col items-center justify-center p-6 text-center
-                  ${index === activeIndex ? 'shadow-[0_0_25px_#0ff] border-cyan-700' : ''}`}
-    >
-      <img src={icon} alt={title} className="w-16 h-16 object-contain mb-4" />
-      <h3 className="text-white text-lg font-semibold">{title}</h3>
-    </motion.div>
-  );
-};
+    <div className="grid lg:grid-cols-5 gap-10 lg:gap-14">
+      <motion.p
+        variants={fadeIn("up", "", 0.1, 0.9)}
+        className="lg:col-span-2 text-secondary text-lg sm:text-xl leading-relaxed"
+      >
+        {aboutText}
+      </motion.p>
 
-const NewAbout = () => {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % services.length);
-    }, 2500);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Touch swipe handlers
-  const [startX, setStartX] = useState(null);
-
-  const handleTouchStart = (e) => {
-    setStartX(e.touches[0].clientX);
-  };
-
-  const handleTouchEnd = (e) => {
-    if (!startX) return;
-    const endX = e.changedTouches[0].clientX;
-    const diffX = startX - endX;
-    
-    if (diffX > 50) {
-      // Swipe left - next card
-      setActiveIndex((prev) => (prev + 1) % services.length);
-    } else if (diffX < -50) {
-      // Swipe right - previous card
-      setActiveIndex((prev) => (prev - 1 + services.length) % services.length);
-    }
-    
-    setStartX(null);
-  };
-
-  return (
-    <>
-      <motion.div variants={textVariant()}>
-        <p className={styles.sectionSubText}>Introduction</p>
-        <h2 className={styles.sectionHeadText}>OVERVIEW</h2>
-      </motion.div>
-      <div className="flex flex-col md:flex-row mt-4 gap-10 md:gap-8">
-        <motion.p
-          variants={fadeIn("", "", 0.1, 1)}
-          className="text-secondary text-[18px] md:text-[20px] leading-[28px] w-full md:w-2/3 text-center md:text-left"
-        >
-          I'm a skilled software developer with experience in TypeScript and
-          JavaScript, and expertise in frameworks like React, Node.js, and
-          Three.js. I'm a quick learner and collaborate closely with clients to
-          create efficient, scalable, and user-friendly solutions that solve
-          real-world problems. Let's work together to bring your ideas to life!
-        </motion.p>
-        <div 
-          className="w-full md:w-1/3 h-[350px] md:h-[400px] flex items-center justify-center mt-20 md:mt-0"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {services.map((service, index) => (
-            <ServiceCard
-              key={service.title}
-              {...service}
-              index={index}
-              activeIndex={activeIndex}
-            />
-          ))}
-        </div>
+      <div className="lg:col-span-3 grid sm:grid-cols-2 gap-5">
+        {services.map((s, i) => (
+          <Parallax key={s.title} speed={[0.16, -0.12, 0.22, -0.1][i]} rotate={[1.5, -1.5, -1, 1][i]}>
+          <motion.div variants={fadeIn("up", "", 0.15 + i * 0.1, 0.8)} className="h-full">
+            <SpotlightCard className="h-full group">
+              <div className="p-7 flex flex-col h-full">
+                <div className="flex items-start justify-between">
+                  <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-500/25 to-cyan-400/20 border border-white/10 grid place-items-center transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6">
+                    <img src={s.icon} alt="" className="h-9 w-9 object-contain" />
+                  </div>
+                  <span className="font-mono text-xs text-white/30">0{i + 1}</span>
+                </div>
+                <h3 className="mt-6 font-display text-xl font-semibold text-white">{s.title}</h3>
+                <p className="mt-2 text-sm text-secondary leading-relaxed">{s.desc}</p>
+              </div>
+            </SpotlightCard>
+          </motion.div>
+          </Parallax>
+        ))}
       </div>
-    </>
-  );
-};
+    </div>
+  </>
+);
 
-export default SectionWrapper(NewAbout, "about");
+export default SectionWrapper(About, "about", "About me");

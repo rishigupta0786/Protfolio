@@ -1,117 +1,151 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import emailjs from "@emailjs/browser";
+import { AnimatePresence, motion } from "framer-motion";
+import { FiSend, FiCheckCircle, FiAlertCircle, FiGithub, FiArrowUpRight } from "react-icons/fi";
 import { SectionWrapper } from "../hoc";
-import { motion } from "framer-motion";
-import { textVariant } from "../utils/motion";
+import { socials } from "../constants";
+import { fadeIn } from "../utils/motion";
+import SectionHeading from "./ui/SectionHeading";
+import SpotlightCard from "./ui/SpotlightCard";
+import Magnetic from "./ui/Magnetic";
+
+const Field = ({ label, name, type = "text", value, onChange, textarea = false }) => {
+  const shared = {
+    id: name,
+    name,
+    value,
+    onChange,
+    required: true,
+    placeholder: " ",
+    className:
+      "peer w-full rounded-xl bg-white/[0.04] border border-white/10 px-4 pt-6 pb-2.5 text-white outline-none transition focus:border-cyan-300/70 focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(34,211,238,0.1)]",
+  };
+  return (
+    <div className="relative">
+      {textarea ? <textarea rows={5} {...shared} className={`${shared.className} resize-none`} /> : <input type={type} {...shared} />}
+      <label
+        htmlFor={name}
+        className="pointer-events-none absolute left-4 top-4 text-secondary text-sm origin-left transition-all duration-200
+                   peer-focus:-translate-y-2.5 peer-focus:scale-75 peer-focus:text-cyan-300
+                   peer-[:not(:placeholder-shown)]:-translate-y-2.5 peer-[:not(:placeholder-shown)]:scale-75"
+      >
+        {label}
+      </label>
+    </div>
+  );
+};
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-
+    setStatus("loading");
     emailjs
       .send(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
         import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          name: form.name,
-          email: form.email,
-          message: form.message,
-        },
+        { name: form.name, email: form.email, message: form.message },
         import.meta.env.VITE_EMAILJS_PUBLIC_KEY
       )
       .then(
         () => {
-          alert("Message sent successfully ✅");
+          setStatus("success");
           setForm({ name: "", email: "", message: "" });
-          setLoading(false);
+          setTimeout(() => setStatus("idle"), 5000);
         },
         (error) => {
           console.error("EmailJS Error:", error);
-          alert("Failed to send message ❌");
-          setLoading(false);
+          setStatus("error");
+          setTimeout(() => setStatus("idle"), 5000);
         }
       );
   };
 
   return (
-    <div className="flex flex-col justify-center items-center px-4">
-      <motion.div variants={textVariant()} className="mb-6">
-        <h2
-          className="text-6xl font-extrabold text-center bg-gradient-to-r 
-                       from-purple-400 via-pink-500 to-red-400 bg-clip-text text-transparent"
-        >
-          Contact
-        </h2>
-        <p className="text-gray-300 text-center text-sm mt-2">
-          I’d love to hear from you! Fill out the form below 🚀
-        </p>
-      </motion.div>
+    <>
+      <SectionHeading index="05" eyebrow="Get in touch" title="Contact" />
 
-      {/* Stylish Glassmorphism Contact Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-5 w-full max-w-md p-8 rounded-2xl
-                   bg-white/10 backdrop-blur-md border border-white/20 
-                   shadow-2xl transition-all duration-300"
-      >
-        <input
-          type="text"
-          name="name"
-          placeholder="Your Name"
-          value={form.name}
-          onChange={handleChange}
-          required
-          className="p-3 rounded-lg bg-white/10 border border-white/20 
-                     text-white placeholder-gray-400 
-                     focus:ring-2 focus:ring-purple-500 outline-none"
-        />
+      <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+        <motion.div variants={fadeIn("right", "", 0.1, 0.9)}>
+          <h3 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] text-white">
+            Let's build something <span className="text-gradient">remarkable</span> together.
+          </h3>
+          <p className="mt-6 text-lg text-secondary max-w-md leading-relaxed">
+            Have a project in mind, an opportunity, or just want to say hi? Drop a message — I read every one.
+          </p>
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Your Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-          className="p-3 rounded-lg bg-white/10 border border-white/20 
-                     text-white placeholder-gray-400 
-                     focus:ring-2 focus:ring-purple-500 outline-none"
-        />
+          <div className="mt-8 inline-flex items-center gap-3 rounded-full glass px-4 py-2 text-sm text-secondary">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping2" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            </span>
+            Available for new projects
+          </div>
 
-        <textarea
-          name="message"
-          placeholder="Your Message"
-          value={form.message}
-          onChange={handleChange}
-          required
-          rows="5"
-          className="p-3 rounded-lg bg-white/10 border border-white/20 
-                     text-white placeholder-gray-400 
-                     focus:ring-2 focus:ring-purple-500 outline-none"
-        />
+          <div className="mt-8 flex flex-wrap gap-4">
+            {socials.map((s) => (
+              <Magnetic key={s.name}>
+                <a href={s.href} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                  <FiGithub /> {s.name} <FiArrowUpRight />
+                </a>
+              </Magnetic>
+            ))}
+          </div>
+        </motion.div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-gradient-to-r from-purple-600 to-pink-500 
-                     hover:opacity-90 text-white font-bold 
-                     py-3 px-6 rounded-lg shadow-lg 
-                     transition-all duration-200"
-        >
-          {loading ? "Sending..." : "Send"}
-        </button>
-      </form>
-    </div>
+        <motion.div variants={fadeIn("left", "", 0.2, 0.9)}>
+          <SpotlightCard>
+            <form onSubmit={handleSubmit} className="p-6 sm:p-9 flex flex-col gap-5">
+              <Field label="Your name" name="name" value={form.name} onChange={handleChange} />
+              <Field label="Your email" name="email" type="email" value={form.email} onChange={handleChange} />
+              <Field label="Your message" name="message" value={form.message} onChange={handleChange} textarea />
+
+              <button type="submit" disabled={status === "loading"} className="btn btn-primary justify-center disabled:opacity-70">
+                {status === "loading" ? (
+                  <>
+                    <span className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white animate-spin" /> Sending…
+                  </>
+                ) : (
+                  <>
+                    <FiSend /> Send message
+                  </>
+                )}
+              </button>
+
+              <AnimatePresence mode="wait">
+                {status === "success" && (
+                  <motion.p
+                    key="ok"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="flex items-center gap-2 text-sm text-emerald-300"
+                  >
+                    <FiCheckCircle /> Message sent — I'll get back to you soon!
+                  </motion.p>
+                )}
+                {status === "error" && (
+                  <motion.p
+                    key="err"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="flex items-center gap-2 text-sm text-rose-300"
+                  >
+                    <FiAlertCircle /> Couldn't send the message. Please try again.
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </form>
+          </SpotlightCard>
+        </motion.div>
+      </div>
+    </>
   );
 };
 
-// ✅ Wrapped with SectionWrapper like Tech.jsx
-export default SectionWrapper(Contact, "contact");
+export default SectionWrapper(Contact, "contact", "Say hello");

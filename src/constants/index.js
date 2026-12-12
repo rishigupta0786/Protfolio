@@ -10,6 +10,9 @@ import {
   reactjs,
   tailwind,
   nodejs,
+  mongodb,
+  redux,
+  docker,
   git,
   figma,
   store,
@@ -52,18 +55,22 @@ export const navLinks = [
 const services = [
   {
     title: "Web Developer",
+    desc: "Fast, accessible, pixel-perfect interfaces that feel great on every screen.",
     icon: web,
   },
   {
     title: "React Developer",
+    desc: "Component-driven apps with React & Next.js, built to scale and easy to maintain.",
     icon: mobile,
   },
   {
     title: "Backend Developer",
+    desc: "Clean REST APIs, auth and data layers with Node.js and modern databases.",
     icon: backend,
   },
   {
     title: "UI/UX Designer",
+    desc: "Design-minded engineering — from Figma prototypes to polished motion.",
     icon: creator,
   },
 ];
@@ -100,6 +107,22 @@ const technologies = [
   {
     name: "Figma",
     icon: figma,
+  },
+  {
+    name: "React",
+    icon: reactjs,
+  },
+  {
+    name: "Redux",
+    icon: redux,
+  },
+  {
+    name: "MongoDB",
+    icon: mongodb,
+  },
+  {
+    name: "Docker",
+    icon: docker,
   },
 ];
 
@@ -212,6 +235,13 @@ const projects = [
 
 export const heroContent = {
   name: "Rishi Gupta",
+  roles: [
+    "Full-Stack Developer",
+    "React & Next.js Engineer",
+    "UI Motion Enthusiast",
+    "Problem Solver",
+  ],
+  chips: ["React", "Next.js", "TypeScript"],
   description:
     "A Full-Stack Developer passionate about crafting scalable & high-performance web solutions.",
   cta1: "Download CV",
@@ -222,3 +252,15 @@ export const projectsIntro =
   "Following projects showcase my skills and experience through real-world examples of my work. Each project is briefly described with links to code repositories and live demos. It reflects my ability to solve complex problems, work with different technologies, and manage projects effectively.";
 
 export { services, technologies, experiences, projects };
+export const stats = [
+  { value: 4, suffix: "+", label: "Projects shipped" },
+  { value: 40, suffix: "%", label: "Faster page loads" },
+  { value: 5, suffix: " mo", label: "Industry internship" },
+];
+
+export const aboutText =
+  "I'm a software developer with experience in TypeScript and JavaScript, and expertise in frameworks like React, Next.js, Node.js and Three.js. I'm a quick learner who collaborates closely with clients to create efficient, scalable and user-friendly solutions that solve real-world problems. Let's work together to bring your ideas to life.";
+
+export const socials = [
+  { name: "GitHub", href: "https://github.com/rishigupta0786" },
+];

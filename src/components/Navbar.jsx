@@ -1,132 +1,150 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { styles } from "../styles";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { navLinks } from "../constants";
-import { logo, menu, close } from "../assets";
+import { logo } from "../assets";
+import { scrollToId } from "../utils/scroll";
+import { EASE } from "../utils/motion";
+
+const sectionIds = navLinks.filter((n) => n.id !== "resume").map((n) => n.id);
 
 const Navbar = () => {
-  const [active, setActive] = useState("");
-  const [toggle, setToggle] = useState(false);
+  const [active, setActive] = useState("home");
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const onResume = pathname === "/resume";
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      setScrolled(scrollTop > 100);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleNavClick = (nav) => {
-    setActive(nav.title);
-    setToggle(false);
+  // scroll-spy
+  useEffect(() => {
+    if (onResume) return setActive("resume");
+    const els = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [onResume]);
 
-    if (nav.title === "Resume") {
-      navigate("/resume");
-    } else if (nav.title === "Home") {
+  useEffect(() => {
+    document.documentElement.classList.toggle("lenis-stopped", open);
+    return () => document.documentElement.classList.remove("lenis-stopped");
+  }, [open]);
+
+  const go = (nav) => {
+    setOpen(false);
+    if (nav.id === "resume") return navigate("/resume");
+    if (onResume) {
       navigate("/");
-      window.scrollTo(0, 0);
-    } else {
-      if (window.location.pathname !== "/") {
-        navigate("/");
-        setTimeout(() => {
-          const element = document.getElementById(nav.id);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth" });
-          }
-        }, 100);
-      } else {
-        const element = document.getElementById(nav.id);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
-        }
-      }
-    }
+      setTimeout(() => scrollToId(nav.id), 250);
+    } else scrollToId(nav.id);
   };
 
   return (
-    <nav
-      className={`${styles.paddingX} w-full flex items-center py-5 fixed top-0 z-20 ${
-        scrolled ? "bg-primary" : "bg-transparent"
-      }`}
-    >
-      <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
-        {/* Logo */}
-        <Link
-          to="/"
-          className="flex items-center gap-2"
-          onClick={() => {
-            setActive("");
-            window.scrollTo(0, 0);
-          }}
+    <>
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 2.1 }}
+        className="fixed top-4 inset-x-0 z-40 px-4 flex justify-center"
+      >
+        <nav
+          className={`flex items-center justify-between w-full max-w-5xl rounded-full px-3 sm:px-4 py-2.5 transition-all duration-500 ${
+            scrolled ? "glass shadow-[0_10px_50px_-10px_rgba(0,0,0,0.8)]" : "border border-transparent"
+          }`}
         >
-          <img src={logo} alt="logo" className="w-9 h-9 object-contain" />
-          <p className="text-white text-[18px] font-bold cursor-pointer flex">
-            Rishi Gupta &nbsp;
-          </p>
-        </Link>
+          <Link to="/" onClick={() => scrollToId("home")} className="flex items-center gap-2.5 pl-1" data-cursor>
+            <img src={logo} alt="logo" className="w-8 h-8 object-contain" />
+            <span className="font-display font-bold text-white text-[17px] hidden xs:block">Rishi Gupta</span>
+          </Link>
 
-        {/* Desktop Menu */}
-        <ul className="list-none hidden sm:flex flex-row gap-10">
-          {navLinks.map((nav) => (
-            <li
-              key={nav.id}
-              className={`${
-                active === nav.title ? "text-white" : "text-secondary"
-              } hover:text-white text-[18px] font-medium cursor-pointer`}
-              onClick={() => handleNavClick(nav)}
-            >
-              {nav.title}
-            </li>
-          ))}
-        </ul>
-
-        {/* Mobile Hamburger */}
-        <div className="sm:hidden flex flex-1 justify-end items-center">
-          <img
-            src={toggle ? close : menu}
-            alt="menu"
-            className="w-[28px] h-[28px] object-contain cursor-pointer"
-            onClick={() => setToggle(!toggle)}
-          />
-
-          {/* Side Panel */}
-          <div
-            className={`fixed top-0 right-0 h-full w-64 bg-primary shadow-lg z-50 transform transition-transform duration-300 ease-in-out ${
-              toggle ? "translate-x-0" : "translate-x-full"
-            }`}
-          >
-            {/* Close button */}
-            <div className="flex justify-end p-6">
-              <img
-                src={close}
-                alt="close"
-                className="w-[28px] h-[28px] cursor-pointer"
-                onClick={() => setToggle(false)}
-              />
-            </div>
-
-            {/* Links */}
-            <ul className="list-none flex flex-col gap-6 p-6">
+          <LayoutGroup>
+            <ul className="hidden md:flex items-center gap-1">
               {navLinks.map((nav) => (
-                <li
-                  key={nav.id}
-                  className={`font-poppins font-medium text-[18px] cursor-pointer ${
-                    active === nav.title ? "text-white" : "text-secondary"
-                  } hover:text-white`}
-                  onClick={() => handleNavClick(nav)}
-                >
-                  {nav.title}
+                <li key={nav.id} className="relative">
+                  <button
+                    onClick={() => go(nav)}
+                    className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors ${
+                      active === nav.id ? "text-white" : "text-secondary hover:text-white"
+                    }`}
+                  >
+                    {active === nav.id && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-white/10 border border-white/15"
+                      />
+                    )}
+                    <span className="relative">{nav.title}</span>
+                  </button>
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-      </div>
-    </nav>
+          </LayoutGroup>
+
+          <button
+            onClick={() => setOpen((o) => !o)}
+            aria-label="Toggle menu"
+            className="md:hidden relative h-10 w-10 grid place-items-center rounded-full glass"
+          >
+            <span className="relative block h-3.5 w-5">
+              <span
+                className={`absolute left-0 top-0 h-[2px] w-5 bg-white rounded transition-all duration-300 ${
+                  open ? "top-[6px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`absolute left-0 bottom-0 h-[2px] w-5 bg-white rounded transition-all duration-300 ${
+                  open ? "bottom-[6px] -rotate-45" : ""
+                }`}
+              />
+            </span>
+          </button>
+        </nav>
+      </motion.header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ clipPath: "circle(0% at 92% 4%)" }}
+            animate={{ clipPath: "circle(150% at 92% 4%)" }}
+            exit={{ clipPath: "circle(0% at 92% 4%)" }}
+            transition={{ duration: 0.7, ease: EASE }}
+            className="fixed inset-0 z-30 md:hidden bg-[#06060b]/95 backdrop-blur-xl flex flex-col justify-center px-10"
+          >
+            <ul className="flex flex-col gap-5">
+              {navLinks.map((nav, i) => (
+                <motion.li
+                  key={nav.id}
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.15 + i * 0.06, duration: 0.6, ease: EASE }}
+                >
+                  <button
+                    onClick={() => go(nav)}
+                    className={`font-display text-4xl font-bold flex items-baseline gap-4 ${
+                      active === nav.id ? "text-gradient" : "text-white"
+                    }`}
+                  >
+                    <span className="font-mono text-xs text-secondary">0{i + 1}</span>
+                    {nav.title}
+                  </button>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
