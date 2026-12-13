@@ -11,6 +11,11 @@
 
 html {
   background: #06060b;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  touch-action: manipulation;
 }
 html.lenis,
 html.lenis body {
@@ -21,6 +26,7 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {

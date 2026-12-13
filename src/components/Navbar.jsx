@@ -57,12 +57,14 @@ const Navbar = () => {
         transition={{ duration: 0.9, ease: EASE, delay: 2.1 }}
         className="fixed top-4 inset-x-0 z-40 px-4 flex justify-center"
       >
-        <nav
-          className={`flex items-center justify-between w-full max-w-5xl rounded-full px-3 sm:px-4 py-2.5 transition-all duration-500 ${
-            scrolled ? "glass shadow-[0_10px_50px_-10px_rgba(0,0,0,0.8)]" : "border border-transparent"
-          }`}
-        >
-          <Link to="/" onClick={() => scrollToId("home")} className="flex items-center gap-2.5 pl-1" data-cursor>
+        <nav className="relative flex items-center justify-between w-full max-w-5xl rounded-full px-3 sm:px-4 py-2.5 border border-transparent">
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-0 rounded-full glass shadow-[0_10px_50px_-10px_rgba(0,0,0,0.8)] transition-opacity duration-300 ${
+              scrolled || open ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          <Link to="/" onClick={() => scrollToId("home")} className="relative flex items-center gap-2.5 pl-1" data-cursor>
             <img src={logo} alt="logo" className="w-8 h-8 object-contain" />
             <span className="font-display font-bold text-white text-[17px] hidden xs:block">Rishi Gupta</span>
           </Link>
@@ -94,17 +96,17 @@ const Navbar = () => {
           <button
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
-            className="md:hidden relative h-10 w-10 grid place-items-center rounded-full glass"
+            className="md:hidden relative h-10 w-10 grid place-items-center rounded-full border border-white/10 bg-white/5"
           >
             <span className="relative block h-3.5 w-5">
               <span
-                className={`absolute left-0 top-0 h-[2px] w-5 bg-white rounded transition-all duration-300 ${
-                  open ? "top-[6px] rotate-45" : ""
+                className={`absolute left-0 top-0 h-[2px] w-5 bg-white rounded transition-transform duration-300 ${
+                  open ? "translate-y-[6px] rotate-45" : ""
                 }`}
               />
               <span
-                className={`absolute left-0 bottom-0 h-[2px] w-5 bg-white rounded transition-all duration-300 ${
-                  open ? "bottom-[6px] -rotate-45" : ""
+                className={`absolute left-0 bottom-0 h-[2px] w-5 bg-white rounded transition-transform duration-300 ${
+                  open ? "-translate-y-[6px] -rotate-45" : ""
                 }`}
               />
             </span>
@@ -115,11 +117,11 @@ const Navbar = () => {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ clipPath: "circle(0% at 92% 4%)" }}
-            animate={{ clipPath: "circle(150% at 92% 4%)" }}
-            exit={{ clipPath: "circle(0% at 92% 4%)" }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="fixed inset-0 z-30 md:hidden bg-[#06060b]/95 backdrop-blur-xl flex flex-col justify-center px-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="fixed inset-0 z-30 md:hidden bg-[#06060b] flex flex-col justify-center px-10"
           >
             <ul className="flex flex-col gap-5">
               {navLinks.map((nav, i) => (
